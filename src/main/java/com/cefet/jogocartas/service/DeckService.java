@@ -100,6 +100,10 @@ public class DeckService {
 
 		Deck deck = new Deck();
 
+		if (dto.getMonstrosId().size() > 30) {
+			throw new BusinessException("O deck deve ter no máximo 30 cartas.");
+		}
+		
 		List<MonstroDeck> monstroDecks = new ArrayList<MonstroDeck>();
 		for (Long monstroId : dto.getMonstrosId()) {
 			for (Long monstroIdAux : dto.getMonstrosId()) {
@@ -124,18 +128,13 @@ public class DeckService {
 			}
 		}
 
-		for (MonstroDeck monstroDeck : monstroDecks) {
-			Integer total = 0;
-			total += monstroDeck.getQuantidade();
-
-			if (total > 30) {
-				throw new BusinessException("O deck deve ter no máximo 30 cartas.");
-			}
-		} // total de cartas
-
 		deck.setNome(dto.getNome());
 		deck.setUsuario(usuario);
 
+		for (MonstroDeck monstroDeck : monstroDecks) {
+			monstroDeckRepository.save(monstroDeck);
+		}
+		
 		return new DeckResponseDTO(deckRepository.save(deck), dto.getMonstrosId());
 	}
 
