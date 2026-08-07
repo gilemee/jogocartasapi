@@ -3,6 +3,8 @@ target/
 .mvn/wrapper/maven-wrapper.jar
 !**/src/main/**/target/
 !**/src/test/**/target/
+*.pdf
+src/main/resources/informacoessensiveis
 
 ### STS ###
 .apt_generated
