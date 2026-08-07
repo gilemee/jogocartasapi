@@ -103,38 +103,53 @@ public class DeckService {
 		if (dto.getMonstrosId().size() > 30) {
 			throw new BusinessException("O deck deve ter no máximo 30 cartas.");
 		}
-		
+
 		List<MonstroDeck> monstroDecks = new ArrayList<MonstroDeck>();
+
 		for (Long monstroId : dto.getMonstrosId()) {
+			Integer quantidade = 0;
+			MonstroDeck monstroDeck = new MonstroDeck();
+
 			for (Long monstroIdAux : dto.getMonstrosId()) {
-				MonstroDeck monstroDeck = new MonstroDeck();
-				Integer quantidade = 0;
 				if (monstroId == monstroIdAux) {
 					quantidade++;
 				}
-
-				monstroDeck.setMonstro(monstroRepository.findById(monstroId).orElse(null));
-				monstroDeck.setQuantidade(quantidade);
 
 				if (quantidade > 3) {
 					throw new BusinessException("O deck deve ter no máximo 3 cópias de cada carta.");
 				}
 
-				monstroDeck.setDeck(deck);
-				if (!monstroDecks.contains(monstroDeck)) {
-					monstroDecks.add(monstroDeck);
-				} // contar quantas cartas tem no deck e colocar na quantidade pra fazer a lista
-					// de monstroDeck
+				// contar quantas cartas de cada tem no deck e colocar na quantidade pra fazer a
+				// lista
+				// de monstroDeck
+			}
+
+			monstroDeck.setMonstro(monstroRepository.findById(monstroId).orElse(null));
+			monstroDeck.setQuantidade(quantidade);
+			try {
+				for (MonstroDeck monstroDeck2 : monstroDecks) {
+					if (monstroDeck.getMonstro().getId() == monstroDeck2.getMonstro().getId()) {
+						throw new Exception();
+					}
+				}
+				monstroDecks.add(monstroDeck);
+			} catch (Exception e) {
+
 			}
 		}
 
 		deck.setNome(dto.getNome());
 		deck.setUsuario(usuario);
+		deck = deckRepository.save(deck);
+
+		for (MonstroDeck monstroDeck : monstroDecks) {
+			monstroDeck.setDeck(deck);
+		}
 
 		for (MonstroDeck monstroDeck : monstroDecks) {
 			monstroDeckRepository.save(monstroDeck);
 		}
-		
+
 		return new DeckResponseDTO(deckRepository.save(deck), dto.getMonstrosId());
 	}
 
@@ -154,43 +169,57 @@ public class DeckService {
 		Usuario usuario = usuarioRepository.findById(dto.getUsuarioId())
 				.orElseThrow(() -> new ResourceNotFoundException("Usuário não encontrado. Id: " + dto.getUsuarioId()));
 
+		if (dto.getMonstrosId().size() > 30) {
+			throw new BusinessException("O deck deve ter no máximo 30 cartas.");
+		}
+
 		List<MonstroDeck> monstroDecks = new ArrayList<MonstroDeck>();
+
 		for (Long monstroId : dto.getMonstrosId()) {
+			Integer quantidade = 0;
+			MonstroDeck monstroDeck = new MonstroDeck();
+
 			for (Long monstroIdAux : dto.getMonstrosId()) {
-				MonstroDeck monstroDeck = new MonstroDeck();
-				Integer quantidade = 0;
 				if (monstroId == monstroIdAux) {
 					quantidade++;
 				}
-
-				monstroDeck.setMonstro(monstroRepository.findById(monstroId).orElse(null));
-				monstroDeck.setQuantidade(quantidade);
 
 				if (quantidade > 3) {
 					throw new BusinessException("O deck deve ter no máximo 3 cópias de cada carta.");
 				}
 
-				monstroDeck.setDeck(deck);
-				if (!monstroDecks.contains(monstroDeck)) {
-					monstroDecks.add(monstroDeck);
-				} // contar quantas cartas tem no deck e colocar na quantidade pra fazer a lista
-					// de monstroDeck
+				// contar quantas cartas de cada tem no deck e colocar na quantidade pra fazer a
+				// lista
+				// de monstroDeck
+			}
+
+			monstroDeck.setMonstro(monstroRepository.findById(monstroId).orElse(null));
+			monstroDeck.setQuantidade(quantidade);
+			try {
+				for (MonstroDeck monstroDeck2 : monstroDecks) {
+					if (monstroDeck.getMonstro().getId() == monstroDeck2.getMonstro().getId()) {
+						throw new Exception();
+					}
+				}
+				monstroDecks.add(monstroDeck);
+			} catch (Exception e) {
+
 			}
 		}
-		
-		monstroDeckRepository.deleteByDeckId(id);
-
-		for (MonstroDeck monstroDeck : monstroDecks) {
-			Integer total = 0;
-			total += monstroDeck.getQuantidade();
-
-			if (total > 30) {
-				throw new BusinessException("O deck deve ter no máximo 30 cartas.");
-			}
-		} // total de cartas
 
 		deck.setNome(dto.getNome());
 		deck.setUsuario(usuario);
+		deck = deckRepository.save(deck);
+
+		monstroDeckRepository.deleteByDeckId(id);
+		
+		for (MonstroDeck monstroDeck : monstroDecks) {
+			monstroDeck.setDeck(deck);
+		}
+
+		for (MonstroDeck monstroDeck : monstroDecks) {
+			monstroDeckRepository.save(monstroDeck);
+		}
 
 		return new DeckResponseDTO(deckRepository.save(deck), dto.getMonstrosId());
 	}
@@ -200,9 +229,11 @@ public class DeckService {
 		if (!deckRepository.existsById(id)) {
 			throw new ResourceNotFoundException("Deck não encontrado com ID: " + id);
 		}
+
+		monstroDeckRepository.deleteByDeckId(id);
 		deckRepository.deleteById(id);
 	}
-	
+
 	@Transactional
 	public List<DeckResponseDTO> listarPorUsuario(Long usuarioId) {
 		List<Deck> decks = deckRepository.findByUsuarioId(usuarioId);
