@@ -1,0 +1,17 @@
+package com.cefet.jogocartas.dto;
+
+import jakarta.validation.constraints.NotBlank;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+
+@Getter
+@NoArgsConstructor
+public class UsuarioRequestDTO {
+
+    @NotBlank(message = "O campo login é obrigatório")
+    private String login;
+
+    @NotBlank(message = "O campo senha é obrigatório")
+    private String senha;
+
+}
