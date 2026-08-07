@@ -10,10 +10,7 @@ import lombok.NoArgsConstructor;
 @Getter
 @NoArgsConstructor
 public class DeckRequestDTO {
-
-    @NotNull(message = "O campo id é obrigatório")
-    private Long id;
-
+	
     @NotBlank(message = "O campo nome é obrigatório")
     private String nome;
     
