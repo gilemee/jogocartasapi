@@ -105,7 +105,7 @@ INSERT INTO tb_monstro (id, nome, vida_base, ataque_base, magia_base, pontos_por
 -- SIMBOLOS
 -- ============================
 
-INSERT INTO tb_simbolo (id, nome) VALUES (1, 'Corte'), (2, 'Magia'), (3, 'Eletricidade'), (4, 'Trevas'), (5, 'Fogo'), (6, 'Gelo'), (7, 'Água'), (8, 'Planta'), (9, 'Dentes'), (10, 'Escudo');
+INSERT INTO tb_simbolo (id, nome) VALUES (1, 'Corte'), (2, 'Magia'), (3, 'Eletricidade'), (4, 'Trevas'), (5, 'Fogo'), (6, 'Gelo'), (7, 'Água'), (8, 'Planta'), (9, 'Dentes'), (10, 'Escudo'), (11, 'Luz');
 
 
 -- ============================
